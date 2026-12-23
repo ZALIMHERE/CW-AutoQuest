@@ -1,0 +1,44 @@
+name: Build AutoQuest Installer
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build AutoQuest_Installer.exe
+        shell: pwsh
+        env:
+          CI: "true"
+        run: ./Rebuild-Installer.ps1
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: autoquest-installer
+          path: AutoQuest_Installer.exe
+          if-no-files-found: error
+
+      # Once SignPath Foundation approves your project, add your SignPath IDs as GitHub Secrets/Vars
+      # and uncomment the step below to automatically sign AutoQuest_Installer.exe:
+      # - name: Sign with SignPath
+      #   uses: signpath/github-action-submit-signing-request@v2
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+      #     project-slug: cw-autoquest
+      #     signing-policy-slug: release-signing
+      #     artifact-configuration-slug: default
+      #     github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: signed
